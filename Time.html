@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>EAX: 01101011 00001111 00110101 01010000</title>
+		
+		<style>
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+
+			body {
+				background-color: #1e1e1e;
+				color: #d4d4d4;
+				font-family: 'Consolas', 'Courier New', monospace;
+				height: 100vh;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				overflow: hidden;
+				user-select: none;
+			}
+
+			#binary-clock {
+				font-size: clamp(1.2rem, 4vw, 3.5rem);
+				letter-spacing: 0.08em;
+				display: flex;
+				gap: 0.6em;
+				padding: 1.5rem 2.5rem;
+				background-color: #252526;
+				border: 1px solid #333333;
+				border-radius: 6px;
+				box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+			}
+
+			.octet {
+				color: #9cdcfe;
+				transition: color 0.15s ease;
+			}
+			
+			.bit-1 {
+				color: #4ec9b0;
+				text-shadow: 0 0 8px rgba(78, 201, 176, 0.35);
+			}
+
+			.bit-0 {
+				color: #6a737d;
+			}
+		</style>
+	</head>
+	
+	<body>
+		<div id="binary-clock">00000000 00000000 00000000 00000000</div>
+		
+		<script>
+			const targetDate = new Date(2026, 11, 2, 0, 0, 0).getTime();
+			const clockEl = document.getElementById('binary-clock');
+			
+			function update() {
+				const now = Date.now();
+				const diffSeconds = Math.floor(Math.abs(targetDate - now) / 1000);
+				const binRaw = (diffSeconds >>> 0).toString(2).padStart(32, '0');
+				
+				const octets = [
+					binRaw.slice(0, 8),
+					binRaw.slice(8, 16),
+					binRaw.slice(16, 24),
+					binRaw.slice(24, 32)
+				];
+				
+				clockEl.innerHTML = octets.map(octet => {
+					const styledBits = octet.split('').map(bit => 
+						`<span class="bit-${bit}">${bit}</span>`
+					).join('');
+					return `<span class="octet">${styledBits}</span>`;
+				}).join('');
+				
+				const delay = 1000 - (Date.now() % 1000);
+				setTimeout(update, delay);
+			}
+
+			update();
+		</script>
+	</body>
+</html>
